@@ -68,5 +68,5 @@ def analyze_url(url):
         "ip_address": ip_address,
         "status_code": status_code,
         "final_url": final_url,
-        "redirect": redirect,
+        "redirect": redirect
     }

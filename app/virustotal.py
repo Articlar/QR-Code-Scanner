@@ -1,0 +1,41 @@
+import os
+import requests
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+API_KEY = os.getenv("VIRUSTOTAL_API_KEY")
+
+BASE_URL = "https://www.virustotal.com/api/v3"
+
+
+def lookup_hash(file_hash):
+    url = f"{BASE_URL}/files/{file_hash}"
+
+    headers = {
+        "x-apikey": API_KEY
+    }
+
+    response = requests.get(
+        url,
+        headers=headers,
+        timeout=10
+    )
+
+    if response.status_code == 404:
+        return "Not found in VT"
+
+    response.raise_for_status()
+    data = response.json()
+    attributes = data["data"]["attributes"]
+
+    return {
+        "sha256": attributes.get("sha256"),
+        "md5": attributes.get("md5"),
+        "sha1": attributes.get("sha1"),
+        "file_type": attributes.get("type_description"),
+        "file_names": attributes.get("names", []),
+        "reputation": attributes.get("reputation"),
+        "last_analysis_stats": attributes.get("last_analysis_stats", {})
+    }
