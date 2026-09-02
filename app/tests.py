@@ -26,10 +26,6 @@ def tests():
     for key, value in result.items():
         print(f"{key}: {value}")
 
-    print(result["sha256"])
-
-    print(lookup_hash("275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f"))
-
-    print(scan(r"\QR-Scanner\qr.png"))
+    print(scan("qr.png"))
 if __name__ == "__main__":
     tests()

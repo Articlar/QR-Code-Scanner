@@ -64,17 +64,52 @@ def determine_risk(scan_result):
     if result.get("valid") is False:
         return "SUSPICIOUS"
 
+    score = 0
+
+    # VirusTotal results
     virustotal = result.get("virustotal")
 
     if isinstance(virustotal, dict):
         stats = virustotal.get("last_analysis_stats", {})
 
         malicious = stats.get("malicious", 0)
+        suspicious = stats.get("suspicious", 0)
 
         if malicious > 0:
             return "MALICIOUS"
 
-    return "SAFE"
+        if suspicious > 0:
+            score += 30
+
+    # URL analysis
+    if scan_result.get("type") == "url":
+        if result.get("dns_resolved") is False:
+            score += 20
+
+        if result.get("redirect") is True:
+            score += 10
+
+    # File analysis
+    if scan_result.get("type") == "file":
+        file_type = result.get("file_type")
+
+        if file_type == "Unknown":
+            score += 10
+
+    if score >= 50:
+        return "MALICIOUS"
+
+    if score >= 20:
+        return "SUSPICIOUS"
+    
+    # Simple unknown scoring, needs adjustment with ML
+    if score == 0:
+        if scan_result.get("type") == "file":
+            if virustotal == "Not found in VT":
+                return "UNKNOWN"
+        return "SAFE"
+    
+    return "UNKNOWN"
 
 def scan(payload):
     scan_result = analyze_payload(payload)
