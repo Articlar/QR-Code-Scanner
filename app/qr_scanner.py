@@ -44,7 +44,7 @@ def scan_qr_camera():
 
             return payload, None
 
-        # Try grayscale
+        # Try grayscaling image
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
         results = decode(gray)
