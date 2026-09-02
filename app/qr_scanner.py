@@ -13,12 +13,14 @@ def scan_qr(image_path):
 
     return results[0].data.decode("utf-8").strip()
 
-
 def scan_qr_camera():
     camera = cv2.VideoCapture(0, cv2.CAP_DSHOW)
 
     if not camera.isOpened():
         return None, "Camera could not be opened."
+
+    camera.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+    camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
 
     while True:
         success, frame = camera.read()
@@ -28,26 +30,35 @@ def scan_qr_camera():
             cv2.destroyAllWindows()
             return None, "Could not read camera frame."
 
+        # Show the normal camera image
         cv2.imshow("QR Security Scanner - Camera", frame)
 
-        key = cv2.waitKey(1) & 0xFF
+        # Try the original image
+        results = decode(frame)
 
-        # Press SPACE to scan the current frame
-        if key == ord(" "):
-            results = decode(frame)
+        if results:
+            payload = results[0].data.decode("utf-8").strip()
 
-            if results:
-                payload = results[0].data.decode("utf-8").strip()
+            camera.release()
+            cv2.destroyAllWindows()
 
-                camera.release()
-                cv2.destroyAllWindows()
+            return payload, None
 
-                return payload, None
+        # Try grayscale
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
-            print("No QR code detected.")
+        results = decode(gray)
+
+        if results:
+            payload = results[0].data.decode("utf-8").strip()
+
+            camera.release()
+            cv2.destroyAllWindows()
+
+            return payload, None
 
         # Press Q to cancel
-        if key == ord("q"):
+        if cv2.waitKey(1) & 0xFF == ord("q"):
             camera.release()
             cv2.destroyAllWindows()
 
