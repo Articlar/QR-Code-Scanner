@@ -4,6 +4,8 @@ from url_analyzer import analyze_url
 from file_utils import detect_file_type
 from file_utils import analyze_file
 from virustotal import lookup_hash
+from scan import scan
+
 
 def tests():
     payload = scan_qr("qr.png")
@@ -28,5 +30,6 @@ def tests():
 
     print(lookup_hash("275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f"))
 
+    print(scan(r"\QR-Scanner\qr.png"))
 if __name__ == "__main__":
     tests()

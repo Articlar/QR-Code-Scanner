@@ -1,3 +1,5 @@
+from urllib.parse import unquote, urlparse
+
 from qr_scanner import scan_qr
 from payload_utils import classify_payload
 from url_analyzer import analyze_url
@@ -9,18 +11,53 @@ def analyze_payload(payload):
     payload_type = classify_payload(payload)
 
     if payload_type == "url":
-        return analyze_url(payload)
+        result = analyze_url(payload)
+
+        return {
+            "type": "url",
+            "result": result
+        }
 
     if payload_type == "file":
-        return analyze_file(payload)
+        parsed = urlparse(payload)
+
+        if parsed.scheme == "file":
+            file_path = unquote(parsed.path)
+
+            if file_path.startswith("/") and len(file_path) > 2:
+                file_path = file_path[1:]
+        else:
+            file_path = payload
+
+        result = analyze_file(file_path)
+
+        return {
+            "type": "file",
+            "result": result
+        }
 
     return {
-        "valid": True,
-        "type": payload_type,
-        "payload": payload
+        "type": "unknown",
+        "result": {
+            "valid": True,
+            "payload": payload
+        }
     }
 
-def determine_risk(result):
+def analyze_local_file(file_path):
+    result = analyze_file(file_path)
+
+    return {
+        "type": "file",
+        "result": result
+    }
+
+def determine_risk(scan_result):
+    if not scan_result:
+        return "UNKNOWN"
+
+    result = scan_result.get("result")
+
     if not result:
         return "UNKNOWN"
 
@@ -38,3 +75,14 @@ def determine_risk(result):
             return "MALICIOUS"
 
     return "SAFE"
+
+def scan(payload):
+    scan_result = analyze_payload(payload)
+
+    risk = determine_risk(scan_result)
+
+    return {
+        "type": scan_result.get("type"),
+        "risk": risk,
+        "result": scan_result.get("result")
+    }

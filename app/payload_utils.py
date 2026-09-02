@@ -5,6 +5,8 @@ def classify_payload(payload):
     payload = payload.strip()
 
     parsed = urlparse(payload)
+    if Path(payload).is_file():
+        return "file"
 
     if parsed.scheme in ("http", "https") and parsed.netloc:
         return "url"
@@ -18,7 +20,4 @@ def classify_payload(payload):
     if parsed.scheme == "file":
         return "file"
 
-    if Path(payload).is_file():
-        return "file"
-    
     return "unknown"
