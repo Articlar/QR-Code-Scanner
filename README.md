@@ -1,2 +1,2 @@
 # QR-Code-Scanner
-Scans QR Codes
+The scanner that scans the scan
