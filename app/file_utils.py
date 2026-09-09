@@ -1,6 +1,6 @@
 import hashlib
 from pathlib import Path
-from virustotal import lookup_hash
+from app.virustotal import lookup_hash
 
 def detect_file_type(file_path):
     file_path = Path(file_path)

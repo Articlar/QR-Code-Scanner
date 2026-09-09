@@ -1,9 +1,9 @@
 from urllib.parse import unquote, urlparse
 
-from qr_scanner import scan_qr
-from payload_utils import classify_payload
-from url_analyzer import analyze_url
-from file_utils import analyze_file
+from app.qr_scanner import scan_qr
+from app.payload_utils import classify_payload
+from app.url_analyzer import analyze_url
+from app.file_utils import analyze_file
 
 def analyze_payload(payload):
     payload = payload.strip()

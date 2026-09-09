@@ -3,7 +3,7 @@ import urllib.request
 import urllib.parse
 import urllib.error
 
-from url_utils import check_domain
+from app.url_utils import check_domain
 
 def analyze_url(url):
     url = url.strip()
