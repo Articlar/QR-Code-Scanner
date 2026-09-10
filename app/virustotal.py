@@ -1,5 +1,6 @@
 import os
 import requests
+import base64
 
 from dotenv import load_dotenv
 
@@ -62,3 +63,34 @@ def upload_file(file_path):
     response.raise_for_status()
 
     return response.json()
+
+def lookup_url(url):
+    url_id = base64.urlsafe_b64decode(url.encode()).decode().strip("=")
+
+    endpoint = f"{BASE_URL}/urls/{url_id}"
+
+    headers = {
+        "x-apikey": API_KEY
+    }
+
+    response = requests.get(endpoint, 
+                            headers=headers, 
+                            timeout=10
+    )
+
+    if response.status_code == 404:
+        return "Not found in VirusTotal"
+
+    response.raise_for_status()
+
+    data = response.json()
+    attributes = data["data"]["attributes"]
+
+    return {
+        "url": attributes.get("url"),
+        "reputation": attributes.get("reputation"),
+        "last_analysis_stats": attributes.get(
+            "last_analysis_stats",
+            {}
+        )
+    }

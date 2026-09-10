@@ -4,6 +4,7 @@ import urllib.parse
 import urllib.error
 
 from app.url_utils import check_domain
+from app.virustotal import lookup_url
 
 def analyze_url(url):
     url = url.strip()
@@ -13,7 +14,7 @@ def analyze_url(url):
 
     parsed = urllib.parse.urlparse(url)
     domain = parsed.hostname
-
+    
     if not domain:
         return {
             "valid": False,
@@ -29,6 +30,8 @@ def analyze_url(url):
             "domain": domain,  
             "reason": "Invalid domain"
         }
+
+    virustotal = lookup_url(url)
 
     try:
         ip_address = socket.gethostbyname(domain)
@@ -68,5 +71,6 @@ def analyze_url(url):
         "ip_address": ip_address,
         "status_code": status_code,
         "final_url": final_url,
-        "redirect": redirect
+        "redirect": redirect,
+        "virustotal": virustotal
     }
