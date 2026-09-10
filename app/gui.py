@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request
 from pathlib import Path
-from qr_scanner import scan_qr
+from app.qr_scanner import scan_qr
+from app.scan import scan
 
 FOLDER_PATH = Path(__file__).parent.parent
 
@@ -16,7 +17,7 @@ def index():
     return render_template("main_page.html")
 
 @app.route("/scan", methods=["POST"])
-def scan():
+def scan_qr_upload():
     uploaded_file = request.files.get("qr_image")
 
     if not uploaded_file:
@@ -42,16 +43,24 @@ def scan():
 
         save_path = SAVED_SCANS / f"{base_name}{extension}"
 
+        # Creates a counter if file already exists, and increments the counter
         counter = 1
-
         while save_path.exists():
             save_path = SAVED_SCANS / f"{base_name} ({counter}){extension}"
             counter += 1
 
+        # Saves the image as bytes
         with save_path.open("wb") as file:
             file.write(image_bytes)
 
-    return "Image received successfully."
+    payload = scan_qr(image_bytes)
+    
+    if payload is None:
+        return "No QR code was detected", 400
+    
+    scan_result = scan(payload)
+        
+    return scan_result
 
 
 if __name__ == "__main__":
