@@ -18,6 +18,7 @@ def index():
 
 @app.route("/scan", methods=["POST"])
 def scan_qr_upload():
+    # Upload, save, and decode qr code
     uploaded_file = request.files.get("qr_image")
 
     if not uploaded_file:
@@ -60,7 +61,7 @@ def scan_qr_upload():
     
     scan_result = scan(payload)
         
-    return scan_result
+    return render_template("scan_result.html", scan_result=scan_result)
 
 
 if __name__ == "__main__":

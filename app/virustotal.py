@@ -39,3 +39,26 @@ def lookup_hash(file_hash):
         "reputation": attributes.get("reputation"),
         "last_analysis_stats": attributes.get("last_analysis_stats", {})
     }
+
+def upload_file(file_path):
+    url = f"{BASE_URL}/files"
+
+    headers = {
+        "x-apikey": API_KEY
+    }
+
+    with open(file_path, "rb") as file:
+        files = {
+            "file": file
+        }
+
+        response = requests.post(
+            url,
+            headers=headers,
+            files=files,
+            timeout=60
+        )
+
+    response.raise_for_status()
+
+    return response.json()
