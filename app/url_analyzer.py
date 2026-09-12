@@ -18,7 +18,7 @@ def analyze_url(url):
     if not domain:
         return {
             "valid": False,
-            "reason": "Could not execute domain"
+            "reason": "Could not extract domain"
         }
 
     #Validate domain

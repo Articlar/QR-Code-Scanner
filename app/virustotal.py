@@ -65,7 +65,7 @@ def upload_file(file_path):
     return response.json()
 
 def lookup_url(url):
-    url_id = base64.urlsafe_b64decode(url.encode()).decode().strip("=")
+    url_id = base64.urlsafe_b64encode(url.encode()).decode().strip("=")
 
     endpoint = f"{BASE_URL}/urls/{url_id}"
 
@@ -79,7 +79,7 @@ def lookup_url(url):
     )
 
     if response.status_code == 404:
-        return "Not found in VirusTotal"
+        return "Not found in VT"
 
     response.raise_for_status()
 

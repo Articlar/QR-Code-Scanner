@@ -38,6 +38,40 @@
                 <p><b>Final URL:</b>{{ scan_result.result.final_url }}</p>
 
                 <p><b>Redirect:</b>{{ scan_result.result.redirect }}</p>
+                <div>
+                    <h2>VirusTotal</h2>
+                    {% if scan_result.result.virustotal == "Not found in VT" %}
+                        <p>URL not found in VirusTotal.</p>
+
+                    {% else %}
+                        <p>
+                            <b>Reputation:</b>
+                            {{ scan_result.result.virustotal.reputation }}
+                        </p>
+
+                        <p>
+                            <b>Malicious:</b>
+                            {{ scan_result.result.virustotal.last_analysis_stats.malicious }}
+                        </p>
+
+                        <p>
+                            <b>Suspicious:</b>
+                            {{ scan_result.result.virustotal.last_analysis_stats.suspicious }}
+                        </p>
+
+                        <p>
+                            <b>Harmless:</b>
+                            {{ scan_result.result.virustotal.last_analysis_stats.harmless }}
+                        </p>
+
+                        <p>
+                            <b>Undetected:</b>
+                            {{ scan_result.result.virustotal.last_analysis_stats.undetected }}
+                        </p>
+
+                    {% endif %}
+
+                </div>
 
             {% elif scan_result.type == "file" %}
                 <p><b>Filename:</b>{{ scan_result.result.filename }}</p>

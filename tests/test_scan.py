@@ -1,6 +1,20 @@
 from app.scan import determine_risk, analyze_payload, scan
 
 
+def test_determine_risk_malicious_url():
+    assert determine_risk({
+        "type": "url",
+        "result": {
+            "valid": True,
+            "virustotal": {
+                "last_analysis_stats": {
+                    "malicious": 1,
+                    "suspicious": 0
+                }
+            }
+        }
+    }) == "MALICIOUS"
+
 def test_determine_risk():
     assert determine_risk(None) == "UNKNOWN"
 

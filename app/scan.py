@@ -96,20 +96,16 @@ def determine_risk(scan_result):
         if file_type == "Unknown":
             score += 10
 
+        if virustotal == "Not found in VT":
+            return "UNKNOWN"
+
     if score >= 50:
         return "MALICIOUS"
 
     if score >= 20:
         return "SUSPICIOUS"
     
-    # Simple unknown scoring, needs adjustment with ML
-    if score == 0:
-        if scan_result.get("type") == "file":
-            if virustotal == "Not found in VT":
-                return "UNKNOWN"
-        return "SAFE"
-    
-    return "UNKNOWN"
+    return "SAFE"
 
 def scan(payload):
     scan_result = analyze_payload(payload)
