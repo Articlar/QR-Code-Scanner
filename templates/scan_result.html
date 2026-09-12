@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Scan Result</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="scan-result">
+
+        <h1>Scan Result</h1>
+
+        <div class="result-summary">
+            <h2>Risk</h2>
+            <p>{{ scan_result.risk }}</p>
+            <p><b>Type:</b>{{ scan_result.type }}</p>
+        </div>
+
+        <div class="result-details">
+            <h2>Details</h2>
+            {% if scan_result.type == "url" %}
+                <p><b>URL:</b> {{ scan_result.result.url }} </p>
+
+                <p><b>Domain:</b>{{ scan_result.result.domain }} </p>
+
+                <p> <b>Protocol:</b>{{ scan_result.result.protocol }}</p>
+
+                <p><b>DNS Resolved:</b>{{ scan_result.result.dns_resolved }}</p>
+
+                <p><b>IP Address:</b>{{ scan_result.result.ip_address }}</p>
+
+                <p><b>Status Code:</b>{{ scan_result.result.status_code }}</p>
+
+                <p><b>Final URL:</b>{{ scan_result.result.final_url }}</p>
+
+                <p><b>Redirect:</b>{{ scan_result.result.redirect }}</p>
+                <div>
+                    <h2>VirusTotal</h2>
+                    {% if scan_result.result.virustotal == "Not found in VT" %}
+                        <p>URL not found in VirusTotal.</p>
+
+                    {% else %}
+                        <p>
+                            <b>Reputation:</b>
+                            {{ scan_result.result.virustotal.reputation }}
+                        </p>
+
+                        <p>
+                            <b>Malicious:</b>
+                            {{ scan_result.result.virustotal.last_analysis_stats.malicious }}
+                        </p>
+
+                        <p>
+                            <b>Suspicious:</b>
+                            {{ scan_result.result.virustotal.last_analysis_stats.suspicious }}
+                        </p>
+
+                        <p>
+                            <b>Harmless:</b>
+                            {{ scan_result.result.virustotal.last_analysis_stats.harmless }}
+                        </p>
+
+                        <p>
+                            <b>Undetected:</b>
+                            {{ scan_result.result.virustotal.last_analysis_stats.undetected }}
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            {% elif scan_result.type == "file" %}
+                <p><b>Filename:</b>{{ scan_result.result.filename }}</p>
+
+                <p><b>File Type:</b>{{ scan_result.result.file_type }}</p>
+
+                <p><b>SHA-256:</b>{{ scan_result.result.sha256 }}</p>
+                <div>
+                    <h2>VirusTotal Result</h2>
+
+                    {% if scan_result.result.virustotal == "Not found in VirusTotal" %}
+
+                        <p>File not found in VirusTotal.</p>
+
+                    {% else %}
+                        <p><b>MD5: </b>{{ scan_result.result.virustotal.md5}}</p>
+                        <p><b>SHA-1: </b>{{ scan_result.result.virustotal.sha1 }}</p>
+
+                        <p><b>File Type: </b>{{ scan_result.result.virustotal.file_type }}</p>
+                        <p><b>Reputation: </b>{{ scan_result.result.virustotal.reputation }}</p>
+
+                        <p><b>Malicious: </b>{{ scan_result.result.virustotal.last_analysis_stats.malicious }}</p>
+                        <p><b>Suspicious: </b>{{ scan_result.result.virustotal.last_analysis_stats.suspicious }}</p>
+                        <p><b>Harmless: </b>{{ scan_result.result.virustotal.last_analysis_stats.harmless }}</p>
+                        <p><b>Undetected: </b>{{ scan_result.result.virustotal.last_analysis_stats.undetected }}</p>
+                    {% endif %}
+                </div>
+
+            {% elif scan_result.type == "unknown" %}
+                <p><b>Payload:</b>{{ scan_result.result.payload }}</p>
+            {% endif %}
+        </div>
+        <a href="/">Scan Another QR Code</a>
+    </div>
+</body>
+</html>

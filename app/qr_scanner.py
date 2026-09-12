@@ -1,11 +1,10 @@
 import cv2
 from pyzbar.pyzbar import decode
 from PIL import Image
+from io import BytesIO
 
-
-def scan_qr(image_path):
-    image = Image.open(image_path)
-
+def scan_qr(image_bytes):
+    image = Image.open(BytesIO(image_bytes))
     results = decode(image)
 
     if not results:
