@@ -6,33 +6,58 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>QR Security Scanner</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
-    <h1>QR Security Scanner</h1>
+    <div class="card">
 
-    <p>Scan a QR code to analyze its security.</p>
+        <h1>QR Security Scanner</h1>
+        <p class="subtitle">Scan a QR code to analyze its security.</p>
 
-    <form action="/scan" method="POST" enctype="multipart/form-data">
+        <form id="scan-form" action="/scan" method="POST" enctype="multipart/form-data">
 
-        <input
-            type="file"
-            name="qr_image"
-            accept="image/*"
-            required
-        >
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload QR code image">
+                <span class="dropzone-icon">📷</span>
+                <p class="dropzone-text">
+                    <strong>Click to upload</strong> or drag and drop a QR code image
+                </p>
+            </div>
 
-        <label>
-            <input type="checkbox" name="save_image">
-            Save scanned QR image
-        </label>
+            <input
+                type="file"
+                id="qr_image"
+                name="qr_image"
+                accept="image/*"
+                required
+            >
 
-        <button type="submit">
-            Scan QR Code
-        </button>
+            <div class="preview-wrap" id="preview-wrap" style="display: none;">
+                <img id="preview-img" alt="QR code preview">
+                <p class="file-name" id="file-name"></p>
+            </div>
 
-    </form>
+            <div class="error-message" id="error-message"></div>
+
+            <div class="option-row">
+                <label>
+                    <input type="checkbox" name="save_image">
+                    Save scanned QR image
+                </label>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submit-btn">
+                <span class="spinner"></span>
+                <span class="btn-text">Scan QR Code</span>
+            </button>
+
+        </form>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
 
 </body>
 

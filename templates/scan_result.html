@@ -10,101 +10,183 @@
 </head>
 <body>
 
-    <div class="scan-result">
+    <div class="card scan-result">
 
         <h1>Scan Result</h1>
 
         <div class="result-summary">
-            <h2>Risk</h2>
-            <p>{{ scan_result.risk }}</p>
-            <p><b>Type:</b>{{ scan_result.type }}</p>
+            <span class="risk-badge {{ scan_result.risk }}">{{ scan_result.risk }}</span>
+            <p class="type-line"><b>Type:</b> {{ scan_result.type }}</p>
         </div>
 
-        <div class="result-details">
-            <h2>Details</h2>
-            {% if scan_result.type == "url" %}
-                <p><b>URL:</b> {{ scan_result.result.url }} </p>
+        {% if scan_result.type == "url" %}
+            <div class="section">
+                <div class="section-header">
+                    <h2>URL Details</h2>
+                    <span class="chevron">&#9660;</span>
+                </div>
+                <div class="section-body">
+                    <div class="field-row">
+                        <span class="field-label">URL</span>
+                        <span class="field-value">
+                            {{ scan_result.result.url }}
+                            <button type="button" class="copy-btn" data-copy-value="{{ scan_result.result.url }}">Copy</button>
+                        </span>
+                    </div>
+                    <div class="field-row">
+                        <span class="field-label">Domain</span>
+                        <span class="field-value">{{ scan_result.result.domain }}</span>
+                    </div>
+                    <div class="field-row">
+                        <span class="field-label">Protocol</span>
+                        <span class="field-value">{{ scan_result.result.protocol }}</span>
+                    </div>
+                    <div class="field-row">
+                        <span class="field-label">DNS Resolved</span>
+                        <span class="field-value">{{ scan_result.result.dns_resolved }}</span>
+                    </div>
+                    <div class="field-row">
+                        <span class="field-label">IP Address</span>
+                        <span class="field-value">{{ scan_result.result.ip_address }}</span>
+                    </div>
+                    <div class="field-row">
+                        <span class="field-label">Status Code</span>
+                        <span class="field-value">{{ scan_result.result.status_code }}</span>
+                    </div>
+                    <div class="field-row">
+                        <span class="field-label">Final URL</span>
+                        <span class="field-value">{{ scan_result.result.final_url }}</span>
+                    </div>
+                    <div class="field-row">
+                        <span class="field-label">Redirect</span>
+                        <span class="field-value">{{ scan_result.result.redirect }}</span>
+                    </div>
+                </div>
+            </div>
 
-                <p><b>Domain:</b>{{ scan_result.result.domain }} </p>
-
-                <p> <b>Protocol:</b>{{ scan_result.result.protocol }}</p>
-
-                <p><b>DNS Resolved:</b>{{ scan_result.result.dns_resolved }}</p>
-
-                <p><b>IP Address:</b>{{ scan_result.result.ip_address }}</p>
-
-                <p><b>Status Code:</b>{{ scan_result.result.status_code }}</p>
-
-                <p><b>Final URL:</b>{{ scan_result.result.final_url }}</p>
-
-                <p><b>Redirect:</b>{{ scan_result.result.redirect }}</p>
-                <div>
+            <div class="section">
+                <div class="section-header">
                     <h2>VirusTotal</h2>
+                    <span class="chevron">&#9660;</span>
+                </div>
+                <div class="section-body">
                     {% if scan_result.result.virustotal == "Not found in VT" %}
                         <p>URL not found in VirusTotal.</p>
-
                     {% else %}
-                        <p>
-                            <b>Reputation:</b>
-                            {{ scan_result.result.virustotal.reputation }}
-                        </p>
-
-                        <p>
-                            <b>Malicious:</b>
-                            {{ scan_result.result.virustotal.last_analysis_stats.malicious }}
-                        </p>
-
-                        <p>
-                            <b>Suspicious:</b>
-                            {{ scan_result.result.virustotal.last_analysis_stats.suspicious }}
-                        </p>
-
-                        <p>
-                            <b>Harmless:</b>
-                            {{ scan_result.result.virustotal.last_analysis_stats.harmless }}
-                        </p>
-
-                        <p>
-                            <b>Undetected:</b>
-                            {{ scan_result.result.virustotal.last_analysis_stats.undetected }}
-                        </p>
-
+                        <div class="field-row">
+                            <span class="field-label">Reputation</span>
+                            <span class="field-value">{{ scan_result.result.virustotal.reputation }}</span>
+                        </div>
+                        <div class="vt-stats">
+                            <div class="vt-stat malicious">
+                                <span class="vt-stat-value">{{ scan_result.result.virustotal.last_analysis_stats.malicious }}</span>
+                                <span class="vt-stat-label">Malicious</span>
+                            </div>
+                            <div class="vt-stat suspicious">
+                                <span class="vt-stat-value">{{ scan_result.result.virustotal.last_analysis_stats.suspicious }}</span>
+                                <span class="vt-stat-label">Suspicious</span>
+                            </div>
+                            <div class="vt-stat harmless">
+                                <span class="vt-stat-value">{{ scan_result.result.virustotal.last_analysis_stats.harmless }}</span>
+                                <span class="vt-stat-label">Harmless</span>
+                            </div>
+                            <div class="vt-stat undetected">
+                                <span class="vt-stat-value">{{ scan_result.result.virustotal.last_analysis_stats.undetected }}</span>
+                                <span class="vt-stat-label">Undetected</span>
+                            </div>
+                        </div>
                     {% endif %}
-
                 </div>
+            </div>
 
-            {% elif scan_result.type == "file" %}
-                <p><b>Filename:</b>{{ scan_result.result.filename }}</p>
+        {% elif scan_result.type == "file" %}
+            <div class="section">
+                <div class="section-header">
+                    <h2>File Details</h2>
+                    <span class="chevron">&#9660;</span>
+                </div>
+                <div class="section-body">
+                    <div class="field-row">
+                        <span class="field-label">Filename</span>
+                        <span class="field-value">{{ scan_result.result.filename }}</span>
+                    </div>
+                    <div class="field-row">
+                        <span class="field-label">File Type</span>
+                        <span class="field-value">{{ scan_result.result.file_type }}</span>
+                    </div>
+                    <div class="field-row">
+                        <span class="field-label">SHA-256</span>
+                        <span class="field-value">
+                            {{ scan_result.result.sha256 }}
+                            <button type="button" class="copy-btn" data-copy-value="{{ scan_result.result.sha256 }}">Copy</button>
+                        </span>
+                    </div>
+                </div>
+            </div>
 
-                <p><b>File Type:</b>{{ scan_result.result.file_type }}</p>
-
-                <p><b>SHA-256:</b>{{ scan_result.result.sha256 }}</p>
-                <div>
+            <div class="section">
+                <div class="section-header">
                     <h2>VirusTotal Result</h2>
-
+                    <span class="chevron">&#9660;</span>
+                </div>
+                <div class="section-body">
                     {% if scan_result.result.virustotal == "Not found in VirusTotal" %}
-
                         <p>File not found in VirusTotal.</p>
-
                     {% else %}
-                        <p><b>MD5: </b>{{ scan_result.result.virustotal.md5}}</p>
-                        <p><b>SHA-1: </b>{{ scan_result.result.virustotal.sha1 }}</p>
-
-                        <p><b>File Type: </b>{{ scan_result.result.virustotal.file_type }}</p>
-                        <p><b>Reputation: </b>{{ scan_result.result.virustotal.reputation }}</p>
-
-                        <p><b>Malicious: </b>{{ scan_result.result.virustotal.last_analysis_stats.malicious }}</p>
-                        <p><b>Suspicious: </b>{{ scan_result.result.virustotal.last_analysis_stats.suspicious }}</p>
-                        <p><b>Harmless: </b>{{ scan_result.result.virustotal.last_analysis_stats.harmless }}</p>
-                        <p><b>Undetected: </b>{{ scan_result.result.virustotal.last_analysis_stats.undetected }}</p>
+                        <div class="field-row">
+                            <span class="field-label">MD5</span>
+                            <span class="field-value">{{ scan_result.result.virustotal.md5 }}</span>
+                        </div>
+                        <div class="field-row">
+                            <span class="field-label">SHA-1</span>
+                            <span class="field-value">{{ scan_result.result.virustotal.sha1 }}</span>
+                        </div>
+                        <div class="field-row">
+                            <span class="field-label">File Type</span>
+                            <span class="field-value">{{ scan_result.result.virustotal.file_type }}</span>
+                        </div>
+                        <div class="field-row">
+                            <span class="field-label">Reputation</span>
+                            <span class="field-value">{{ scan_result.result.virustotal.reputation }}</span>
+                        </div>
+                        <div class="vt-stats">
+                            <div class="vt-stat malicious">
+                                <span class="vt-stat-value">{{ scan_result.result.virustotal.last_analysis_stats.malicious }}</span>
+                                <span class="vt-stat-label">Malicious</span>
+                            </div>
+                            <div class="vt-stat suspicious">
+                                <span class="vt-stat-value">{{ scan_result.result.virustotal.last_analysis_stats.suspicious }}</span>
+                                <span class="vt-stat-label">Suspicious</span>
+                            </div>
+                            <div class="vt-stat harmless">
+                                <span class="vt-stat-value">{{ scan_result.result.virustotal.last_analysis_stats.harmless }}</span>
+                                <span class="vt-stat-label">Harmless</span>
+                            </div>
+                            <div class="vt-stat undetected">
+                                <span class="vt-stat-value">{{ scan_result.result.virustotal.last_analysis_stats.undetected }}</span>
+                                <span class="vt-stat-label">Undetected</span>
+                            </div>
+                        </div>
                     {% endif %}
                 </div>
+            </div>
 
-            {% elif scan_result.type == "unknown" %}
-                <p><b>Payload:</b>{{ scan_result.result.payload }}</p>
-            {% endif %}
-        </div>
-        <a href="/">Scan Another QR Code</a>
+        {% elif scan_result.type == "unknown" %}
+            <div class="section">
+                <div class="section-header">
+                    <h2>Payload</h2>
+                    <span class="chevron">&#9660;</span>
+                </div>
+                <div class="section-body">
+                    <p class="payload-box">{{ scan_result.result.payload }}</p>
+                </div>
+            </div>
+        {% endif %}
+
+        <a class="back-link" href="/">&larr; Scan Another QR Code</a>
     </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
 </body>
 </html>
