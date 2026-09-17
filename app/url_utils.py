@@ -34,19 +34,19 @@ def analyze_domain(domain):
         "domain_length": get_domain_length(domain)
     }
 
-def analyze_url(user_input):
-    if "://" not in user_input:
-        user_input = "https://" + user_input
-    parsed_url = urlparse(user_input)
+def normalize_url(url):
+    url = url.strip()
 
-    return {
-        "url_length": len(user_input),
-        "path_length": len(parsed_url.path),
-        "query_length": len(parsed_url.query),
-        "has_query": bool(parsed_url.query),
-        "has_fragment": bool(parsed_url.fragment),
-        "percent_encoded": "%" in user_input
-    }
+    if url.lower().startswith("https://www."):
+        return url[:8] + url[12:]
+
+    if url.lower().startswith("http://www."):
+        return url[:7] + url[11:]
+
+    if url.lower().startswith("www."):
+        return url[4:]
+
+    return url
 
 def extract_domain(user_input):
     if "://" not in user_input:
@@ -128,7 +128,7 @@ def get_certificate_info(domain):
 
 def extract_ml_features(user_input):
     '''Extracts URL static features to match training features that were used in ML'''
-    url = user_input.strip()
+    url = normalize_url(user_input)
 
     if "://" in url:
         parse_url = url

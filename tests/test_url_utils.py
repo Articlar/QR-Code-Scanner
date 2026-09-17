@@ -77,17 +77,60 @@ def test_get_ip_version():
     assert get_ip_version("2001:4860:4860::8888") == 6
     assert get_ip_version("example.com") is None
 
-def test_analyze_url():
-    result = analyze_url("https://example.com/login?id=123")
 
-    assert result["url_length"] > 0
-    assert result["path_length"] == 6
-    assert result["query_length"] == 6
-    assert result["has_query"] is True
-    assert result["has_fragment"] is False
-    assert result["percent_encoded"] is False
+def test_normalize_url():
+    assert normalize_url("www.google.com") == "google.com"
+    assert normalize_url("WWW.google.com") == "google.com"
 
-def test_analyze_url_encoded():
-    result = analyze_url("https://example.com/%2Fadmin")
+    assert normalize_url(
+        "https://www.google.com"
+    ) == "https://google.com"
 
-    assert result["percent_encoded"] is True
+    assert normalize_url(
+        "http://www.google.com"
+    ) == "http://google.com"
+
+    assert normalize_url(
+        "https://www.google.com/login"
+    ) == "https://google.com/login"
+
+    assert normalize_url(
+        "https://google.com"
+    ) == "https://google.com"
+
+
+def test_extract_ml_features():
+    result = extract_ml_features(
+        "https://example.com/login?id=123"
+    )
+
+    assert len(result) == 18
+
+    assert result["URLLength"] > 0
+    assert result["DomainLength"] == len("example.com")
+    assert result["IsDomainIP"] == 0
+    assert result["TLDLength"] == 3
+    assert result["IsHTTPS"] == 1
+
+    assert result["NoOfEqualsInURL"] == 1
+    assert result["NoOfQMarkInURL"] == 1
+    assert result["NoOfAmpersandInURL"] == 0
+
+
+def test_extract_ml_features_ip():
+    result = extract_ml_features(
+        "http://192.168.1.1/login"
+    )
+
+    assert result["IsDomainIP"] == 1
+    assert result["IsHTTPS"] == 0
+
+
+def test_extract_ml_features_obfuscation():
+    result = extract_ml_features(
+        "https://example.com/%20admin"
+    )
+
+    assert result["HasObfuscation"] == 1
+    assert result["NoOfObfuscatedChar"] == 1
+    assert result["ObfuscationRatio"] > 0
