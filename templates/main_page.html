@@ -34,6 +34,23 @@
                 required
             >
 
+            <div class="camera-actions">
+                <span class="or-divider">or</span>
+                <button type="button" class="camera-btn" id="camera-btn">
+                    <span>📸</span> Use Camera
+                </button>
+            </div>
+
+            <div class="camera-panel" id="camera-panel" style="display: none;">
+                <video id="camera-video" autoplay playsinline muted></video>
+                <div class="camera-controls">
+                    <button type="button" class="capture-btn" id="capture-btn">Capture Photo</button>
+                    <button type="button" class="cancel-camera-btn" id="cancel-camera-btn">Cancel</button>
+                </div>
+            </div>
+
+            <canvas id="capture-canvas" style="display: none;"></canvas>
+
             <div class="preview-wrap" id="preview-wrap" style="display: none;">
                 <img id="preview-img" alt="QR code preview">
                 <p class="file-name" id="file-name"></p>

@@ -50,6 +50,80 @@
         fileNameEl.textContent = file.name;
     }
 
+    const cameraBtn = document.getElementById("camera-btn");
+    const cameraPanel = document.getElementById("camera-panel");
+    const cameraVideo = document.getElementById("camera-video");
+    const captureBtn = document.getElementById("capture-btn");
+    const cancelCameraBtn = document.getElementById("cancel-camera-btn");
+    const captureCanvas = document.getElementById("capture-canvas");
+
+    let cameraStream = null;
+
+    function stopCamera() {
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(function (track) {
+                track.stop();
+            });
+            cameraStream = null;
+        }
+        cameraVideo.srcObject = null;
+        cameraPanel.style.display = "none";
+    }
+
+    if (cameraBtn) {
+        cameraBtn.addEventListener("click", async function () {
+            clearError();
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showError("Camera access is not supported in this browser.");
+                return;
+            }
+
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "environment" }
+                });
+                cameraVideo.srcObject = cameraStream;
+                cameraPanel.style.display = "block";
+            } catch (error) {
+                showError("Could not access the camera. Please check permissions.");
+            }
+        });
+
+        cancelCameraBtn.addEventListener("click", function () {
+            stopCamera();
+        });
+
+        captureBtn.addEventListener("click", function () {
+            const width = cameraVideo.videoWidth;
+            const height = cameraVideo.videoHeight;
+
+            if (!width || !height) {
+                showError("Camera is not ready yet. Please wait a moment and try again.");
+                return;
+            }
+
+            captureCanvas.width = width;
+            captureCanvas.height = height;
+            captureCanvas.getContext("2d").drawImage(cameraVideo, 0, 0, width, height);
+
+            captureCanvas.toBlob(function (blob) {
+                if (!blob) {
+                    showError("Failed to capture photo. Please try again.");
+                    return;
+                }
+
+                const file = new File([blob], "camera-capture.png", { type: "image/png" });
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                fileInput.files = dataTransfer.files;
+
+                handleFiles(fileInput.files);
+                stopCamera();
+            }, "image/png");
+        });
+    }
+
     dropzone.addEventListener("click", function () {
         fileInput.click();
     });
