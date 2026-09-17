@@ -96,7 +96,7 @@
             showError("Please select a QR code image before scanning.");
             return;
         }
-
+        
         submitBtn.disabled = true;
         submitBtn.classList.add("loading");
         submitBtn.querySelector(".btn-text").textContent = "Scanning...";

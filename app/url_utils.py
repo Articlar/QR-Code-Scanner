@@ -4,6 +4,7 @@ import urllib.request
 import urllib.error
 from urllib.parse import urlparse
 import ipaddress
+import re
 
 def count_subdomains(domain):
     parts = domain.split(".")
@@ -124,3 +125,74 @@ def get_certificate_info(domain):
 
     except (socket.error, ssl.SSLError):
         return None
+
+def extract_ml_features(user_input):
+    '''Extracts URL static features to match training features that were used in ML'''
+    url = user_input.strip()
+
+    if "://" in url:
+        parse_url = url
+    else: 
+        parse_url = "https://" + url
+
+    parsed_url = urlparse(parse_url)
+    domain = parsed_url.hostname or ""
+
+    url_length = len(url)
+
+    letter_count = 0
+    digit_count = 0
+    other_special_count = 0
+    for char in url:
+        if char.isalpha():
+            letter_count += 1
+
+        if char.isdigit():
+            digit_count += 1
+
+        if not char.isalnum():
+            other_special_count += 1
+
+    obfuscated_count = len(re.findall(r"%[0-9A-Fa-f]{2}", url))
+
+    return {
+        "URLLength": url_length,
+        "DomainLength": len(domain),
+        "IsDomainIP": int(is_ip_address(domain)),
+        "TLDLength": (
+            len(domain.rsplit(".", 1)[-1])
+            if "." in domain
+            else 0
+        ),
+        "NoOfSubDomain": count_subdomains(domain),
+        "HasObfuscation": int(obfuscated_count > 0),
+        "NoOfObfuscatedChar": obfuscated_count,
+        "ObfuscationRatio": (
+            obfuscated_count / url_length
+            if url_length > 0
+            else 0
+        ),
+        "NoOfLettersInURL": letter_count,
+        "LetterRatioInURL": (
+            letter_count / url_length
+            if url_length > 0
+            else 0
+        ),
+        "NoOfDegitsInURL": digit_count,
+        "DegitRatioInURL": (
+            digit_count / url_length
+            if url_length > 0
+            else 0
+        ),
+        "NoOfEqualsInURL": url.count("="),
+        "NoOfQMarkInURL": url.count("?"),
+        "NoOfAmpersandInURL": url.count("&"),
+        "NoOfOtherSpecialCharsInURL": other_special_count,
+        "SpacialCharRatioInURL": (
+            other_special_count / url_length
+            if url_length > 0
+            else 0
+        ),
+        "IsHTTPS": int(parsed_url.scheme.lower() == "https")
+    }
+    
