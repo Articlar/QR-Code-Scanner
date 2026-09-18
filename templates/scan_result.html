@@ -99,6 +99,33 @@
                 </div>
             </div>
 
+            <div class="section">
+                <div class="section-header">
+                    <h2>ML Prediction</h2>
+                    <span class="chevron">&#9660;</span>
+                </div>
+                <div class="section-body">
+                    {% if scan_result.result.ml %}
+                        <div class="field-row">
+                            <span class="field-label">Model</span>
+                            <span class="field-value">XGBoost</span>
+                        </div>
+                        <div class="vt-stats">
+                            <div class="vt-stat harmless">
+                                <span class="vt-stat-value">{{ "%.1f"|format(scan_result.result.ml.xgboost_probability * 100) }}%</span>
+                                <span class="vt-stat-label">Predicted Safe</span>
+                            </div>
+                            <div class="vt-stat malicious">
+                                <span class="vt-stat-value">{{ "%.1f"|format((1 - scan_result.result.ml.xgboost_probability) * 100) }}%</span>
+                                <span class="vt-stat-label">Predicted Phishing</span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <p>ML prediction unavailable (URL failed domain validation).</p>
+                    {% endif %}
+                </div>
+            </div>
+
         {% elif scan_result.type == "file" %}
             <div class="section">
                 <div class="section-header">

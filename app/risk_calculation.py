@@ -39,6 +39,27 @@ def _score_to_risk(score):
     return "SAFE"
 
 
+def _score_ml(ml_result):
+    if not isinstance(ml_result, dict):
+        return 0
+
+    probability = ml_result.get("xgboost_probability")
+
+    if probability is None:
+        return 0
+
+    if probability >= 0.85:
+        return 0
+
+    if probability >= 0.5:
+        return 5
+
+    if probability >= 0.2:
+        return 20
+
+    return 45
+
+
 def determine_risk_url(url_analysis, ml_result=None):
     if not url_analysis:
         return "UNKNOWN"
@@ -48,8 +69,10 @@ def determine_risk_url(url_analysis, ml_result=None):
 
     verdict, score = _score_virustotal(url_analysis.get("virustotal"))
 
-    if verdict:
+    if verdict == "MALICIOUS":
         return verdict
+
+    not_found_in_vt = verdict == "UNKNOWN"
 
     if url_analysis.get("dns_resolved") is False:
         score += 20
@@ -64,6 +87,11 @@ def determine_risk_url(url_analysis, ml_result=None):
 
     if status_code is not None and status_code >= 400:
         score += 10
+
+    score += _score_ml(ml_result)
+
+    if not_found_in_vt and ml_result is None and score == 0:
+        return "UNKNOWN"
 
     return _score_to_risk(score)
 
