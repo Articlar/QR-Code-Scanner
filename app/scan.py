@@ -4,6 +4,7 @@ from app.qr_scanner import scan_qr
 from app.payload_utils import classify_payload
 from app.url_analyzer import analyze_url
 from app.file_utils import analyze_file
+from app.risk_calculation import determine_risk
 
 def analyze_payload(payload):
     payload = payload.strip()
@@ -52,68 +53,20 @@ def analyze_local_file(file_path):
         "result": result
     }
 
-def determine_risk(scan_result):
-    if not scan_result:
-        return "UNKNOWN"
-
-    result = scan_result.get("result")
-
-    if not result:
-        return "UNKNOWN"
-
-    if result.get("valid") is False:
-        return "SUSPICIOUS"
-
-    score = 0
-
-    # VirusTotal results
-    virustotal = result.get("virustotal")
-
-    if isinstance(virustotal, dict):
-        stats = virustotal.get("last_analysis_stats", {})
-
-        malicious = stats.get("malicious", 0)
-        suspicious = stats.get("suspicious", 0)
-
-        if malicious > 0:
-            return "MALICIOUS"
-
-        if suspicious > 0:
-            score += 30
-
-    # URL analysis
-    if scan_result.get("type") == "url":
-        if result.get("dns_resolved") is False:
-            score += 20
-
-        if result.get("redirect") is True:
-            score += 10
-
-    # File analysis
-    if scan_result.get("type") == "file":
-        file_type = result.get("file_type")
-
-        if file_type == "Unknown":
-            score += 10
-
-        if virustotal == "Not found in VT":
-            return "UNKNOWN"
-
-    if score >= 50:
-        return "MALICIOUS"
-
-    if score >= 20:
-        return "SUSPICIOUS"
-    
-    return "SAFE"
-
 def scan(payload):
     scan_result = analyze_payload(payload)
+    payload_type = scan_result.get("type")
+    result = scan_result.get("result")
 
-    risk = determine_risk(scan_result)
+    if payload_type == "url":
+        risk = determine_risk(payload_type, url_analysis=result)
+    elif payload_type == "file":
+        risk = determine_risk(payload_type, file_analysis=result)
+    else:
+        risk = determine_risk(payload_type, other_analysis=result)
 
     return {
-        "type": scan_result.get("type"),
+        "type": payload_type,
         "risk": risk,
-        "result": scan_result.get("result")
+        "result": result
     }
