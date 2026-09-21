@@ -26,27 +26,26 @@ def test_scan_url_includes_ml_result():
         "protocol": "https",
         "dns_resolved": True,
         "ip_address": "93.184.216.34",
-        "status_code": 200,
-        "final_url": "https://example.com",
+        "status_code": None,
+        "final_url": None,
         "redirect": False,
-        "virustotal": {"last_analysis_stats": {"malicious": 0, "suspicious": 0}}
+        "dynamic_checked": False,
+        "virustotal": {"last_analysis_stats": {"malicious": 0, "suspicious": 0}},
+        "ml": {"xgboost_probability": 0.95}
     }
 
-    with patch("app.scan.analyze_url", return_value=canned_url_result), \
-         patch("app.scan.predict_url_ml", return_value={"xgboost_probability": 0.95}):
+    with patch("app.scan.analyze_url", return_value=canned_url_result):
         result = scan("https://example.com")
 
     assert result["result"]["ml"] == {"xgboost_probability": 0.95}
     assert result["risk"] == "SAFE"
 
 
-def test_scan_url_invalid_domain_skips_ml():
+def test_scan_url_invalid_domain_has_no_ml_result():
     canned_url_result = {"valid": False, "domain": "bad..domain", "reason": "Invalid domain"}
 
-    with patch("app.scan.analyze_url", return_value=canned_url_result), \
-         patch("app.scan.predict_url_ml") as mock_predict:
+    with patch("app.scan.analyze_url", return_value=canned_url_result):
         result = scan("https://bad..domain")
 
-    mock_predict.assert_not_called()
     assert result["result"].get("ml") is None
     assert result["risk"] == "SUSPICIOUS"

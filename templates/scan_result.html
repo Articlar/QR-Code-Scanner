@@ -51,16 +51,19 @@
                     </div>
                     <div class="field-row">
                         <span class="field-label">Status Code</span>
-                        <span class="field-value">{{ scan_result.result.status_code }}</span>
+                        <span class="field-value" id="dynamic-status-code">Not checked</span>
                     </div>
                     <div class="field-row">
                         <span class="field-label">Final URL</span>
-                        <span class="field-value">{{ scan_result.result.final_url }}</span>
+                        <span class="field-value" id="dynamic-final-url">Not checked</span>
                     </div>
                     <div class="field-row">
                         <span class="field-label">Redirect</span>
-                        <span class="field-value">{{ scan_result.result.redirect }}</span>
+                        <span class="field-value" id="dynamic-redirect">Not checked</span>
                     </div>
+                    <button type="button" class="camera-btn" id="check-dynamic-btn" data-url="{{ scan_result.result.url }}">
+                        Check dynamically? (Opens link to check HTTP results)
+                    </button>
                 </div>
             </div>
 
@@ -197,6 +200,38 @@
                     {% endif %}
                 </div>
             </div>
+
+            {% if scan_result.result.dynamic_analysis %}
+            <div class="section">
+                <div class="section-header">
+                    <h2>Dynamic Analysis</h2>
+                    <span class="chevron">&#9660;</span>
+                </div>
+                <div class="section-body">
+                    <div class="dynamic-job" data-job-kind="vt" data-job-id="{{ scan_result.result.dynamic_analysis.vt_file_hash }}">
+                        <p class="dynamic-job-title">VirusTotal Sandbox</p>
+                        <p class="dynamic-job-status">Status: pending</p>
+                        <div class="dynamic-job-report"></div>
+                    </div>
+
+                    {% if scan_result.result.dynamic_analysis.hybrid_job_id %}
+                    <div class="dynamic-job" data-job-kind="hybrid" data-job-id="{{ scan_result.result.dynamic_analysis.hybrid_job_id }}">
+                        <p class="dynamic-job-title">Hybrid Analysis</p>
+                        <p class="dynamic-job-status">Status: pending</p>
+                        <div class="dynamic-job-report"></div>
+                    </div>
+                    {% endif %}
+
+                    {% if scan_result.result.dynamic_analysis.sandbox_job_id %}
+                    <div class="dynamic-job" data-job-kind="sandbox" data-job-id="{{ scan_result.result.dynamic_analysis.sandbox_job_id }}">
+                        <p class="dynamic-job-title">Local Sandbox</p>
+                        <p class="dynamic-job-status">Status: pending</p>
+                        <div class="dynamic-job-report"></div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
 
         {% elif scan_result.type == "unknown" %}
             <div class="section">

@@ -64,6 +64,54 @@ def upload_file(file_path):
 
     return response.json()
 
+def submit_file_for_analysis(file_path):
+    result = upload_file(file_path)
+
+    return result["data"]["id"]
+
+def get_analysis_status(analysis_id):
+    url = f"{BASE_URL}/analyses/{analysis_id}"
+
+    headers = {
+        "x-apikey": API_KEY
+    }
+
+    response = requests.get(url, headers=headers, timeout=10)
+    response.raise_for_status()
+
+    data = response.json()["data"]
+    attributes = data.get("attributes", {})
+
+    return {
+        "status": attributes.get("status"),
+        "stats": attributes.get("stats", {})
+    }
+
+def get_file_behaviours(file_hash):
+    url = f"{BASE_URL}/files/{file_hash}/behaviours"
+
+    headers = {
+        "x-apikey": API_KEY
+    }
+
+    response = requests.get(url, headers=headers, timeout=10)
+
+    if response.status_code == 404:
+        return []
+
+    response.raise_for_status()
+
+    reports = response.json().get("data", [])
+
+    return [
+        {
+            "sandbox_name": report.get("attributes", {}).get("sandbox_name"),
+            "verdicts": report.get("attributes", {}).get("verdicts", []),
+            "tags": report.get("attributes", {}).get("tags", [])
+        }
+        for report in reports
+    ]
+
 def lookup_url(url):
     url_id = base64.urlsafe_b64encode(url.encode()).decode().strip("=")
 

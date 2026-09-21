@@ -46,10 +46,10 @@ def test_analyze_file(tmp_path):
     test_file = tmp_path / "test.exe"
     test_file.write_bytes(b"MZ")
 
-    with patch(
-        "app.file_utils.lookup_hash",
-        return_value="Not found in VT"
-    ):
+    with patch("app.file_utils.lookup_hash", return_value="Not found in VT"), \
+         patch("app.file_utils.submit_file_for_analysis", return_value="analysis-id"), \
+         patch("app.file_utils.submit_file_to_hybrid_analysis", return_value=None), \
+         patch("app.file_utils.start_sandbox_job", return_value="job-id"):
         result = analyze_file(test_file)
 
     assert result["valid"] is True
@@ -58,6 +58,24 @@ def test_analyze_file(tmp_path):
     assert isinstance(result["sha256"], str)
     assert len(result["sha256"]) == 64
     assert result["virustotal"] == "Not found in VT"
+    assert result["dynamic_analysis"] == {
+        "vt_analysis_id": "analysis-id",
+        "vt_file_hash": result["sha256"],
+        "hybrid_job_id": None,
+        "sandbox_job_id": "job-id"
+    }
+
+
+def test_analyze_file_non_executable_skips_dynamic_analysis(tmp_path):
+    test_file = tmp_path / "test.pdf"
+    test_file.write_bytes(b"%PDF")
+
+    with patch("app.file_utils.lookup_hash", return_value="Not found in VT"), \
+         patch("app.file_utils.submit_file_for_analysis") as mock_submit:
+        result = analyze_file(test_file)
+
+    mock_submit.assert_not_called()
+    assert "dynamic_analysis" not in result
 
 
 def test_analyze_file_missing_file(tmp_path):
