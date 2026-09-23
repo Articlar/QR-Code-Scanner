@@ -6,7 +6,8 @@
 
     <title>Scan Result</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='scan_result.css') }}">
 </head>
 <body>
 
@@ -248,7 +249,7 @@
         <a class="back-link" href="/">&larr; Scan Another QR Code</a>
     </div>
 
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="{{ url_for('static', filename='scan_result.js') }}"></script>
 
 </body>
 </html>

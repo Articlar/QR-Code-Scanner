@@ -1,0 +1,80 @@
+:root {
+    --bg-gradient-start: #1f2937;
+    --bg-gradient-end: #0f172a;
+    --card-bg: #ffffff;
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --accent: #4f46e5;
+    --accent-hover: #4338ca;
+    --border: #e5e7eb;
+
+    --color-safe: #16a34a;
+    --color-safe-bg: #dcfce7;
+    --color-suspicious: #d97706;
+    --color-suspicious-bg: #fef3c7;
+    --color-malicious: #dc2626;
+    --color-malicious-bg: #fee2e2;
+    --color-unknown: #6b7280;
+    --color-unknown-bg: #f3f4f6;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 48px 16px;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+    color: var(--text-main);
+}
+
+.card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+h1 {
+    margin: 0 0 8px;
+    font-size: 1.75rem;
+}
+
+.subtitle {
+    margin: 0 0 24px;
+    color: var(--text-muted);
+}
+
+.camera-btn {
+    padding: 10px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #f9fafb;
+    color: var(--text-main);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.camera-btn:hover {
+    border-color: var(--accent);
+    background-color: #eef2ff;
+}
+
+@media (max-width: 480px) {
+    .card {
+        padding: 22px;
+    }
+}
