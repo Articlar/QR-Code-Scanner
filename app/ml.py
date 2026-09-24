@@ -1,8 +1,10 @@
 from pathlib import Path
 from xgboost import XGBClassifier
 import json
+import joblib
 import pandas as pd
 from app.url_utils import extract_ml_features
+from app.file_utils import detect_file_type
 
 FOLDER_PATH = Path(__file__).parent.parent / 'ml' / 'trained_models'
 
@@ -33,3 +35,22 @@ def predict_url_ml(url):
     return {
         "xgboost_probability": float(xgb_probability),
     }
+
+# Only file types with an actual xgboost_<type>_baseline.joblib model.
+# "Win32" is deliberately excluded - detect_file_type() can identify it,
+# but no model was trained for it, so it should return None, not the
+# Win64 model.
+FILE_MODEL_TYPES = ("Win64", "ELF", "APK", "Net", "PDF")
+
+def load_static_file_ml(file_path):
+    file_type = detect_file_type(file_path)
+
+    if file_type not in FILE_MODEL_TYPES:
+        return None
+
+    model_path = FOLDER_PATH / f"xgboost_{file_type}_baseline.joblib"
+
+    if not model_path.is_file():
+        return None
+
+    return joblib.load(model_path)
