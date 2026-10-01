@@ -5,11 +5,6 @@ SUSPICIOUS_THRESHOLD = 20
 
 
 def _score_virustotal(virustotal):
-    """
-    Shared VirusTotal scoring logic for URL and file analysis.
-    Returns (verdict, score): verdict is an early-exit risk string
-    ("MALICIOUS", "UNKNOWN") or None if scoring should continue.
-    """
     if virustotal == NOT_FOUND_IN_VT:
         return "UNKNOWN", 0
 
@@ -48,13 +43,13 @@ def _score_ml(ml_result):
     if probability is None:
         return 0
 
-    if probability >= 0.85:
+    elif probability >= 0.85:
         return 0
 
-    if probability >= 0.5:
+    elif probability >= 0.5:
         return 5
 
-    if probability >= 0.2:
+    elif probability >= 0.2:
         return 20
 
     return 45

@@ -1,15 +1,30 @@
+import struct
 from unittest.mock import patch
 from app.file_utils import *
 
+
+def _build_pe_bytes(magic):
+    pe_offset = 0x40
+    dos_stub = bytearray(pe_offset)
+    dos_stub[0:2] = b"MZ"
+    struct.pack_into("<I", dos_stub, 0x3C, pe_offset)
+
+    coff_header = struct.pack("<HHIIIHH", 0x8664, 0, 0, 0, 0, 0, 0)
+    optional_header_magic = struct.pack("<H", magic)
+
+    return bytes(dos_stub) + b"PE\x00\x00" + coff_header + optional_header_magic
+
+
 def test_detect_file_type(tmp_path):
     test_files = (
-        (".exe", b"MZ", "PE/Windows Executable"),
+        (".exe", b"MZ", "Win64"),  # truncated MZ - falls back to Win64
         (".pdf", b"%PDF", "PDF"),
         (".zip", b"PK", "ZIP/Office Archive"),
         (".png", b"\x89PNG", "PNG Image"),
         (".jpg", b"\xff\xd8\xff", "JPEG Image"),
         (".gif", b"GIF89a", "GIF Image"),
         (".txt", b"hello", "Unknown"),
+        (".elf", b"\x7fELF" + b"\x00" * 12, "ELF"),
     )
 
     for extension, header, expected in test_files:
@@ -17,6 +32,21 @@ def test_detect_file_type(tmp_path):
         test_file.write_bytes(header)
 
         assert detect_file_type(test_file) == expected
+
+
+def test_detect_file_type_pe32_is_win32(tmp_path):
+    test_file = tmp_path / "win32.exe"
+    test_file.write_bytes(_build_pe_bytes(0x10B))
+
+    assert detect_file_type(test_file) == "Win32"
+
+
+def test_detect_file_type_pe32_plus_is_win64(tmp_path):
+    test_file = tmp_path / "win64.exe"
+    test_file.write_bytes(_build_pe_bytes(0x20B))
+
+    assert detect_file_type(test_file) == "Win64"
+
 
 def test_detect_file_type_missing_file(tmp_path):
     test_file = tmp_path / "missing.exe"
@@ -54,7 +84,7 @@ def test_analyze_file(tmp_path):
 
     assert result["valid"] is True
     assert result["filename"] == "test.exe"
-    assert result["file_type"] == "PE/Windows Executable"
+    assert result["file_type"] == "Win64"
     assert isinstance(result["sha256"], str)
     assert len(result["sha256"]) == 64
     assert result["virustotal"] == "Not found in VT"
