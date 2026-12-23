@@ -3,9 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Scan Result</title>
-
     <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='scan_result.css') }}">
 </head>
@@ -16,7 +14,7 @@
         <h1>Scan Result</h1>
 
         <div class="result-summary">
-            <span class="risk-badge {{ scan_result.risk }}">{{ scan_result.risk }}</span>
+            <span class="risk-badge {{ scan_result.risk }}" id="top-risk-badge">{{ scan_result.risk }}</span>
             <p class="type-line"><b>Type:</b> {{ scan_result.type }}</p>
         </div>
 
@@ -66,10 +64,13 @@
                         Check dynamically? (Opens link to check HTTP results)
                     </button>
                     {% if scan_result.result.is_executable_link %}
-                    <form action="/analyze_remote_file" method="POST" style="margin-top: 8px;">
+                    <form action="/analyze_remote_file" method="POST" class="executable-actions">
                         <input type="hidden" name="url" value="{{ scan_result.result.url }}">
-                        <button type="submit" class="sandbox-deploy-btn">
-                            Download &amp; Analyze Executable (Hashes, VT &amp; Sandbox)
+                        <button type="submit" name="mode" value="vt_only" class="exec-action-btn secondary">
+                            Analyze Executable (VT &amp; ML)
+                        </button>
+                        <button type="submit" name="mode" value="sandbox" class="exec-action-btn primary">
+                            Download &amp; Detonate in Sandbox
                         </button>
                     </form>
                     {% endif %}
@@ -117,20 +118,19 @@
                     <span class="chevron">&#9660;</span>
                 </div>
                 <div class="section-body">
-                    {% if scan_result.result.ml %}
+                    {% if scan_result.result.ml and scan_result.result.ml.xgboost_probability is not none %}
+                        {% set ml_suspicious = scan_result.result.ml.xgboost_probability < 0.5 %}
                         <div class="field-row">
                             <span class="field-label">Model</span>
                             <span class="field-value">XGBoost</span>
                         </div>
-                        <div class="vt-stats">
-                            <div class="vt-stat harmless">
-                                <span class="vt-stat-value">{{ "%.1f"|format(scan_result.result.ml.xgboost_probability * 100) }}%</span>
-                                <span class="vt-stat-label">Predicted Safe</span>
-                            </div>
-                            <div class="vt-stat malicious">
-                                <span class="vt-stat-value">{{ "%.1f"|format((1 - scan_result.result.ml.xgboost_probability) * 100) }}%</span>
-                                <span class="vt-stat-label">Predicted Phishing</span>
-                            </div>
+                        <div class="field-row">
+                            <span class="field-label">Prediction</span>
+                            <span class="field-value">
+                                <span class="ml-verdict {{ 'suspicious' if ml_suspicious else 'clear' }}">
+                                    {{ "Suspicious" if ml_suspicious else "Not Suspicious" }}
+                                </span>
+                            </span>
                         </div>
                     {% else %}
                         <p>ML prediction unavailable (URL failed domain validation).</p>
@@ -145,24 +145,29 @@
                     <span class="chevron">&#9660;</span>
                 </div>
                 <div class="section-body">
-                    <div class="field-row">
-                        <span class="field-label">Filename</span>
-                        <span class="field-value">{{ scan_result.result.filename }}</span>
-                    </div>
-                    <div class="field-row">
-                        <span class="field-label">File Type</span>
-                        <span class="field-value">{{ scan_result.result.file_type }}</span>
-                    </div>
-                    <div class="field-row">
-                        <span class="field-label">SHA-256</span>
-                        <span class="field-value">
-                            {{ scan_result.result.sha256 }}
-                            <button type="button" class="copy-btn" data-copy-value="{{ scan_result.result.sha256 }}">Copy</button>
-                        </span>
-                    </div>
+                    {% if scan_result.result.valid is sameas false %}
+                        <div class="sandbox-error-banner">{{ scan_result.result.reason }}</div>
+                    {% else %}
+                        <div class="field-row">
+                            <span class="field-label">Filename</span>
+                            <span class="field-value">{{ scan_result.result.filename }}</span>
+                        </div>
+                        <div class="field-row">
+                            <span class="field-label">File Type</span>
+                            <span class="field-value">{{ scan_result.result.file_type }}</span>
+                        </div>
+                        <div class="field-row">
+                            <span class="field-label">SHA-256</span>
+                            <span class="field-value">
+                                {{ scan_result.result.sha256 }}
+                                <button type="button" class="copy-btn" data-copy-value="{{ scan_result.result.sha256 }}">Copy</button>
+                            </span>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
 
+            {% if scan_result.result.valid is not sameas false %}
             <div class="section">
                 <div class="section-header">
                     <h2>VirusTotal Result</h2>
@@ -209,6 +214,31 @@
                     {% endif %}
                 </div>
             </div>
+            {% endif %}
+
+            {% if scan_result.result.ml and scan_result.result.ml.xgboost_probability is not none %}
+            <div class="section">
+                <div class="section-header">
+                    <h2>ML Prediction</h2>
+                    <span class="chevron">&#9660;</span>
+                </div>
+                <div class="section-body">
+                    {% set ml_suspicious = scan_result.result.ml.xgboost_probability >= 0.5 %}
+                    <div class="field-row">
+                        <span class="field-label">Model</span>
+                        <span class="field-value">XGBoost</span>
+                    </div>
+                    <div class="field-row">
+                        <span class="field-label">Prediction</span>
+                        <span class="field-value">
+                            <span class="ml-verdict {{ 'suspicious' if ml_suspicious else 'clear' }}">
+                                {{ "Suspicious" if ml_suspicious else "Not Suspicious" }}
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
 
             {% if scan_result.result.dynamic_analysis %}
             <div class="section">
@@ -232,6 +262,9 @@
                     {% endif %}
                 </div>
             </div>
+            {% endif %}
+
+            {% if scan_result.result.file_type in ("Win32", "Win64") and scan_result.result.file_path %}
             <div class="section">
                 <div class="section-header">
                     <h2>Local Sandbox Deployment</h2>
@@ -240,16 +273,21 @@
                 <div class="section-body">
                     <div class="sandbox-deploy-panel">
                         <p class="sandbox-deploy-desc">
-                            Clone and boot an isolated Proxmox VM to detonate this file and capture Procmon behavior logs.
+                            {% if scan_result.result.virustotal == "Not found in VT" %}
+                                This executable is unknown to VirusTotal. Detonate it in an isolated Proxmox VM to capture Procmon behavior logs.
+                            {% else %}
+                                Run an optional dynamic check in an isolated Proxmox VM to verify runtime behavior with Procmon.
+                            {% endif %}
                         </p>
                         <button
                             type="button"
                             class="sandbox-deploy-btn"
                             id="deploy-sandbox-btn"
-                            data-file-path="{{ scan_result.result.dynamic_analysis.file_path }}"
+                            data-file-path="{{ scan_result.result.file_path }}"
+                            data-auto-start="{{ 'true' if scan_result.result.auto_start_sandbox else 'false' }}"
                         >
                             <span class="sandbox-spinner" aria-hidden="true"></span>
-                            <span class="sandbox-btn-text">Deploy Sandbox VM</span>
+                            <span class="sandbox-btn-text">Test Dynamically in Sandbox VM</span>
                         </button>
 
                         <div class="sandbox-status-panel" id="sandbox-status-panel" hidden>
@@ -280,8 +318,36 @@
             </div>
         {% endif %}
 
+        <hr class="conclusion-divider">
+
+        <section class="conclusion-panel {{ scan_result.risk }}" id="conclusion-panel" aria-live="polite">
+            <div class="conclusion-header">
+                <h2 class="conclusion-title">Conclusion:</h2>
+                <span class="risk-badge {{ scan_result.risk }}" id="conclusion-risk-badge">{{ scan_result.risk }}</span>
+            </div>
+            <p class="conclusion-subtitle" id="conclusion-subtitle">Static analysis complete.</p>
+
+            <div class="conclusion-score-row">
+                <span class="conclusion-score-label">Risk Score</span>
+                <span class="conclusion-score-value" id="conclusion-score-value">—</span>
+            </div>
+
+            <ul class="conclusion-metrics" id="conclusion-metrics"></ul>
+        </section>
+
         <a class="back-link" href="/">&larr; Scan Another QR Code</a>
     </div>
+
+    <script type="application/json" id="scan-context-data">{{ {
+        "type": scan_result.type,
+        "risk": scan_result.risk,
+        "valid": scan_result.result.get("valid"),
+        "protocol": scan_result.result.get("protocol"),
+        "dns_resolved": scan_result.result.get("dns_resolved"),
+        "file_type": scan_result.result.get("file_type"),
+        "virustotal": scan_result.result.get("virustotal"),
+        "ml": scan_result.result.get("ml")
+    } | tojson }}</script>
 
     <script src="{{ url_for('static', filename='scan_result.js') }}"></script>
 

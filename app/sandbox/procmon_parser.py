@@ -22,15 +22,15 @@ NETWORK_OPERATIONS = {
     "UDP Send",
 }
 
-
 def _add(bucket, value, truncated_flags, flag_key):
+    if value in bucket:
+        return
+
     if len(bucket) >= MAX_ITEMS_PER_BUCKET:
         truncated_flags[flag_key] = True
         return
 
-    if value not in bucket:
-        bucket.append(value)
-
+    bucket.append(value)
 
 def parse_procmon_csv(csv_text):
     processes = []
@@ -39,13 +39,14 @@ def parse_procmon_csv(csv_text):
     network_attempts = []
     truncated_flags = {}
 
-    reader = csv.DictReader(io.StringIO(csv_text))
+    cleaned = (csv_text or "").lstrip("\ufeff").replace("\x00", "")
+    reader = csv.DictReader(io.StringIO(cleaned))
 
     for row in reader:
-        process_name = row.get("Process Name", "").strip()
-        pid = row.get("PID", "").strip()
-        operation = row.get("Operation", "").strip()
-        path = row.get("Path", "").strip()
+        process_name = (row.get("Process Name") or "").strip()
+        pid = (row.get("PID") or "").strip()
+        operation = (row.get("Operation") or "").strip()
+        path = (row.get("Path") or "").strip()
 
         if process_name:
             _add(processes, f"{process_name} ({pid})", truncated_flags, "processes")

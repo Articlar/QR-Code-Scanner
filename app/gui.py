@@ -1,7 +1,6 @@
 from flask import Flask, jsonify, render_template, request
 from pathlib import Path
 from app.qr_scanner import scan_qr
-from app.scan import scan
 from app.virustotal import get_file_behaviours
 from app.hybrid_analysis import get_report as get_hybrid_analysis_report
 from app.sandbox.jobs import start_sandbox_job, get_job_status as get_local_sandbox_job_status
@@ -138,7 +137,8 @@ def analyze_remote_file():
     if not url:
         return "Missing URL.", 400
 
-    scan_result = download_and_analyze_url(url)
+    auto_start_sandbox = request.form.get("mode") == "sandbox"
+    scan_result = download_and_analyze_url(url, auto_start_sandbox=auto_start_sandbox)
     return render_template("scan_result.html", scan_result=scan_result)
 
 
