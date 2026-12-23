@@ -77,16 +77,16 @@
         return { points: points, suspicious: maliciousProb >= 0.5 };
     }
 
-    function evaluateVt(vt) {
+    function evaluateVt(vt, allowCleanDeduction) {
+        const VT_CLEAN_HARMLESS_MIN = 61;
+        const VT_CLEAN_UNDETECTED_MAX = 32;
         if (vt === "Not found in VT") {
             return { verdict: "UNKNOWN", points: 0, detail: "Not found in VirusTotal", tone: "neutral" };
         }
-        
         if (!vt || typeof vt !== "object" || !vt.last_analysis_stats || typeof vt.last_analysis_stats !== "object") {
             return { verdict: null, points: 0, detail: "Not available", tone: "neutral" };
         }
-
-        const stats = vt.last_analysis_stats || {};
+        const stats = vt.last_analysis_stats;
         const malicious = Number(stats.malicious || 0);
         const suspicious = Number(stats.suspicious || 0);
         const harmless = Number(stats.harmless || 0);
@@ -98,7 +98,10 @@
         if (suspicious > 0) {
             return { verdict: null, points: 15, detail: suspicious + " suspicious, " + harmless + " harmless", tone: "flagged" };
         }
-        return { verdict: null, points: -5, detail: "0 malicious, 0 suspicious (" + harmless + " harmless, " + undetected + " undetected)", tone: "clean", label: "-5" };
+        if (allowCleanDeduction && harmless > VT_CLEAN_HARMLESS_MIN && undetected < VT_CLEAN_UNDETECTED_MAX) {
+            return { verdict: null, points: -5, detail: "0 malicious, 0 suspicious (" + harmless + " harmless, " + undetected + " undetected)", tone: "clean", label: "-5" };
+        }
+        return { verdict: null, points: 0, detail: "0 malicious, 0 suspicious (" + harmless + " harmless, " + undetected + " undetected)", tone: "neutral" };
     }
 
     function evaluateConclusion() {
@@ -125,7 +128,7 @@
                 return { risk: "SUSPICIOUS", scoreDisplay: "Invalid URL", subtitle: subtitle, metrics: metrics };
             }
 
-            const vt = evaluateVt(scanState.virustotal);
+            const vt = evaluateVt(scanState.virustotal, true);
             add("VirusTotal", vt.detail, vt.points, vt.tone, vt.label);
 
             const dnsFailed = scanState.dns_resolved === false;
@@ -172,7 +175,7 @@
                 return { risk: "SUSPICIOUS", scoreDisplay: "Invalid File", subtitle: subtitle, metrics: metrics };
             }
 
-            const vt = evaluateVt(scanState.virustotal);
+            const vt = evaluateVt(scanState.virustotal, false);
             add("VirusTotal", vt.detail, vt.points, vt.tone, vt.label);
 
             const unknownType = scanState.file_type === "Unknown";

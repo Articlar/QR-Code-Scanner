@@ -1,9 +1,10 @@
 import re
 
 NOT_FOUND_IN_VT = "Not found in VT"
-
 MALICIOUS_THRESHOLD = 50
 SUSPICIOUS_THRESHOLD = 20
+VT_CLEAN_HARMLESS_MIN = 61
+VT_CLEAN_UNDETECTED_MAX = 32
 
 PERSISTENCE_REG_RE = re.compile(
     r"\\(currentversion\\run|currentversion\\runonce|winlogon|services\\|"
@@ -24,7 +25,7 @@ EXEC_EXT_RE = re.compile(
 SANDBOX_NOISE_RE = re.compile(r"c:\\sandbox\\", re.IGNORECASE)
 
 
-def _score_virustotal(virustotal):
+def _score_virustotal(virustotal, allow_clean_deduction=False):
     if virustotal == NOT_FOUND_IN_VT:
         return "UNKNOWN", 0
 
@@ -37,6 +38,8 @@ def _score_virustotal(virustotal):
 
     malicious = stats.get("malicious") or 0
     suspicious = stats.get("suspicious") or 0
+    harmless = stats.get("harmless") or 0
+    undetected = stats.get("undetected") or 0
 
     if malicious > 0:
         return "MALICIOUS", 0
@@ -44,8 +47,11 @@ def _score_virustotal(virustotal):
     if suspicious > 0:
         return None, 15
 
-    # malicious == 0 and suspicious == 0
-    return None, -5
+    # Only URLs earn -5, and only with strong harmless / low undetected coverage
+    if (allow_clean_deduction and harmless > VT_CLEAN_HARMLESS_MIN and undetected < VT_CLEAN_UNDETECTED_MAX):
+        return None, -5
+
+    return None, 0
 
 
 def _score_to_risk(score):
@@ -123,7 +129,9 @@ def determine_risk_url(url_analysis, ml_result=None):
     if url_analysis.get("valid") is False:
         return "SUSPICIOUS"
 
-    verdict, score = _score_virustotal(url_analysis.get("virustotal"))
+    # In determine_risk_url:
+    verdict, score = _score_virustotal(url_analysis.get("virustotal"), allow_clean_deduction=True,)
+
     if verdict == "MALICIOUS":
         return verdict
 
@@ -158,7 +166,7 @@ def determine_risk_file(file_analysis, ml_result=None, sandbox_report=None):
     if file_analysis.get("valid") is False:
         return "SUSPICIOUS"
 
-    verdict, score = _score_virustotal(file_analysis.get("virustotal"))
+    verdict, score = _score_virustotal(file_analysis.get("virustotal"), allow_clean_deduction=False,)
     if verdict == "MALICIOUS":
         return verdict
 
