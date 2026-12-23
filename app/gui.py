@@ -4,8 +4,9 @@ from app.qr_scanner import scan_qr
 from app.scan import scan
 from app.virustotal import get_file_behaviours
 from app.hybrid_analysis import get_report as get_hybrid_analysis_report
-from app.sandbox.jobs import get_job_status as get_local_sandbox_job_status
+from app.sandbox.jobs import start_sandbox_job, get_job_status as get_local_sandbox_job_status
 from app.url_analyzer import check_url_status
+from app.scan import scan, download_and_analyze_url
 
 FOLDER_PATH = Path(__file__).parent.parent
 
@@ -101,6 +102,21 @@ def dynamic_status(kind, job_id):
 
     return jsonify({"status": "error", "error": f"Unknown kind: {kind}"}), 400
 
+@app.route("/start_sandbox", methods=["POST"])
+def start_sandbox():
+    data = request.get_json(silent=True) or {}
+    file_path = data.get("file_path")
+
+    if not file_path:
+        return jsonify({"error": "Missing file_path"}), 400
+
+    try:
+        sandbox_job_id = start_sandbox_job(file_path)
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 500
+
+    return jsonify({"sandbox_job_id": sandbox_job_id})
+
 @app.route("/check_url_dynamic")
 def check_url_dynamic():
     url = request.args.get("url")
@@ -114,6 +130,16 @@ def check_url_dynamic():
         return jsonify({"error": str(exc)}), 500
 
     return jsonify(result)
+
+@app.route("/analyze_remote_file", methods=["POST"])
+def analyze_remote_file():
+    url = request.form.get("url", "").strip()
+
+    if not url:
+        return "Missing URL.", 400
+
+    scan_result = download_and_analyze_url(url)
+    return render_template("scan_result.html", scan_result=scan_result)
 
 
 if __name__ == "__main__":

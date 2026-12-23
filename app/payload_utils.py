@@ -1,6 +1,11 @@
 from urllib.parse import urlparse
 from pathlib import Path
 
+EXECUTABLE_EXTENSIONS = {
+    ".exe", ".dll", ".msi", ".bat", ".cmd", ".scr",
+    ".ps1", ".vbs", ".js", ".jar", ".apk", ".elf", ".bin"
+}
+
 def classify_payload(payload):
     payload = payload.strip()
 

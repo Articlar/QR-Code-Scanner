@@ -65,6 +65,14 @@
                     <button type="button" class="camera-btn" id="check-dynamic-btn" data-url="{{ scan_result.result.url }}">
                         Check dynamically? (Opens link to check HTTP results)
                     </button>
+                    {% if scan_result.result.is_executable_link %}
+                    <form action="/analyze_remote_file" method="POST" style="margin-top: 8px;">
+                        <input type="hidden" name="url" value="{{ scan_result.result.url }}">
+                        <button type="submit" class="sandbox-deploy-btn">
+                            Download &amp; Analyze Executable (Hashes, VT &amp; Sandbox)
+                        </button>
+                    </form>
+                    {% endif %}
                 </div>
             </div>
 
@@ -208,7 +216,7 @@
                     <h2>Dynamic Analysis</h2>
                     <span class="chevron">&#9660;</span>
                 </div>
-                <div class="section-body">
+                <div class="section-body" id="dynamic-jobs-container">
                     <div class="dynamic-job" data-job-kind="vt" data-job-id="{{ scan_result.result.dynamic_analysis.vt_file_hash }}">
                         <p class="dynamic-job-title">VirusTotal Sandbox</p>
                         <p class="dynamic-job-status">Status: pending</p>
@@ -222,14 +230,40 @@
                         <div class="dynamic-job-report"></div>
                     </div>
                     {% endif %}
+                </div>
+            </div>
+            <div class="section">
+                <div class="section-header">
+                    <h2>Local Sandbox Deployment</h2>
+                    <span class="chevron">&#9660;</span>
+                </div>
+                <div class="section-body">
+                    <div class="sandbox-deploy-panel">
+                        <p class="sandbox-deploy-desc">
+                            Clone and boot an isolated Proxmox VM to detonate this file and capture Procmon behavior logs.
+                        </p>
+                        <button
+                            type="button"
+                            class="sandbox-deploy-btn"
+                            id="deploy-sandbox-btn"
+                            data-file-path="{{ scan_result.result.dynamic_analysis.file_path }}"
+                        >
+                            <span class="sandbox-spinner" aria-hidden="true"></span>
+                            <span class="sandbox-btn-text">Deploy Sandbox VM</span>
+                        </button>
 
-                    {% if scan_result.result.dynamic_analysis.sandbox_job_id %}
-                    <div class="dynamic-job" data-job-kind="sandbox" data-job-id="{{ scan_result.result.dynamic_analysis.sandbox_job_id }}">
-                        <p class="dynamic-job-title">Local Sandbox</p>
-                        <p class="dynamic-job-status">Status: pending</p>
-                        <div class="dynamic-job-report"></div>
+                        <div class="sandbox-status-panel" id="sandbox-status-panel" hidden>
+                            <div class="sandbox-status-header">
+                                <span class="sandbox-job-id" id="sandbox-job-id">Job: —</span>
+                                <span class="sandbox-status-badge pending" id="sandbox-status-badge">pending</span>
+                            </div>
+                            <div class="sandbox-error-banner" id="sandbox-error-banner" hidden></div>
+                            <div class="sandbox-report-grid" id="sandbox-report-grid" hidden></div>
+                            <p class="sandbox-truncated-note" id="sandbox-truncated-note" hidden>
+                                Note: One or more categories were truncated at 50 items.
+                            </p>
+                        </div>
                     </div>
-                    {% endif %}
                 </div>
             </div>
             {% endif %}

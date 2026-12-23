@@ -3,7 +3,6 @@ import struct
 from pathlib import Path
 from app.virustotal import lookup_hash, submit_file_for_analysis
 from app.hybrid_analysis import submit_file as submit_file_to_hybrid_analysis
-from app.sandbox.jobs import start_sandbox_job
 
 def _detect_pe_bitness(file_path):
     try:
@@ -101,7 +100,6 @@ def analyze_file(file_path):
 def _start_dynamic_analysis(file_path, file_hash):
     vt_analysis_id = None
     hybrid_job_id = None
-    sandbox_job_id = None
 
     try:
         vt_analysis_id = submit_file_for_analysis(file_path)
@@ -113,14 +111,9 @@ def _start_dynamic_analysis(file_path, file_hash):
     except Exception:
         pass
 
-    try:
-        sandbox_job_id = start_sandbox_job(file_path)
-    except Exception:
-        pass
-
     return {
         "vt_analysis_id": vt_analysis_id,
         "vt_file_hash": file_hash,
         "hybrid_job_id": hybrid_job_id,
-        "sandbox_job_id": sandbox_job_id
+        "file_path": str(file_path)
     }

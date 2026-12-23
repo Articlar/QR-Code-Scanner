@@ -215,6 +215,178 @@
     font-size: 0.9rem;
 }
 
+.sandbox-deploy-panel {
+    display: grid;
+    gap: 12px;
+}
+
+.sandbox-deploy-desc {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+.sandbox-deploy-btn {
+    width: 100%;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.sandbox-deploy-btn:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+
+.sandbox-deploy-btn:disabled {
+    opacity: 0.72;
+    cursor: not-allowed;
+}
+
+.sandbox-spinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: sandboxSpin 0.7s linear infinite;
+    display: none;
+}
+
+.sandbox-deploy-btn.loading .sandbox-spinner {
+    display: inline-block;
+}
+
+@keyframes sandboxSpin {
+    to { transform: rotate(360deg); }
+}
+
+.sandbox-status-panel {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    background: #f9fafb;
+    display: grid;
+    gap: 12px;
+}
+
+.sandbox-status-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.sandbox-job-id {
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    word-break: break-all;
+}
+
+.sandbox-status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.sandbox-status-badge.pending,
+.sandbox-status-badge.running {
+    color: var(--color-suspicious);
+    background: var(--color-suspicious-bg);
+}
+
+.sandbox-status-badge.completed {
+    color: var(--color-safe);
+    background: var(--color-safe-bg);
+}
+
+.sandbox-status-badge.error,
+.sandbox-status-badge.timeout {
+    color: var(--color-malicious);
+    background: var(--color-malicious-bg);
+}
+
+.sandbox-error-banner {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--color-malicious-bg);
+    color: var(--color-malicious);
+    font-size: 0.86rem;
+    word-break: break-word;
+}
+
+.sandbox-report-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.sandbox-bucket {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
+.sandbox-bucket-title {
+    margin: 0 0 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-main);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.sandbox-bucket-count {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.sandbox-bucket-list {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 0.8rem;
+    font-family: "Cascadia Code", Consolas, monospace;
+    word-break: break-all;
+    max-height: 160px;
+    overflow-y: auto;
+    display: grid;
+    gap: 4px;
+}
+
+.sandbox-bucket-empty {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.sandbox-truncated-note {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--color-suspicious);
+}
+
 @media (max-width: 480px) {
     .field-row {
         flex-direction: column;
@@ -223,5 +395,8 @@
 
     .field-row .field-value {
         text-align: left;
+    }
+    .sandbox-report-grid {
+        grid-template-columns: 1fr;
     }
 }

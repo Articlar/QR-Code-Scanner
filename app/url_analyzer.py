@@ -2,10 +2,16 @@ import socket
 import urllib.request
 import urllib.parse
 import urllib.error
+from pathlib import Path
 
 from app.url_utils import check_domain
 from app.virustotal import lookup_url
 from app.ml import predict_url_ml
+
+EXECUTABLE_EXTENSIONS = {
+    ".exe", ".dll", ".msi", ".bat", ".cmd", ".scr",
+    ".ps1", ".vbs", ".js", ".jar", ".apk", ".elf", ".bin"
+}
 
 def analyze_url(url):
     url = url.strip()
@@ -42,6 +48,8 @@ def analyze_url(url):
         ip_address = None
         dns_resolved = False
 
+    is_executable_link = Path(parsed.path.lower()).suffix in EXECUTABLE_EXTENSIONS
+
     return {
         "valid": True,
         "url": url,
@@ -53,6 +61,7 @@ def analyze_url(url):
         "final_url": None,
         "redirect": False,
         "dynamic_checked": False,
+        "is_executable_link": is_executable_link,  # <-- ADDED
         "virustotal": virustotal,
         "ml": ml_result
     }
