@@ -1,8 +1,26 @@
 import hashlib
 import struct
+import zipfile
 from pathlib import Path
-from app.virustotal import lookup_hash, submit_file_for_analysis
+
+import numpy as np
+import thrember
+
 from app.hybrid_analysis import submit_file as submit_file_to_hybrid_analysis
+from app.ml import predict_file_ml
+from app.virustotal import lookup_hash, submit_file_for_analysis
+
+def extract_file_features(file_path):
+    path = Path(file_path)
+    if not path.is_file():
+        return None
+
+    file_data = path.read_bytes()
+    extractor = thrember.PEFeatureExtractor()
+    vector = np.asarray(extractor.feature_vector(file_data), dtype=np.float32)
+
+    return vector.reshape(1, -1)
+
 
 def _detect_pe_bitness(file_path):
     try:
@@ -20,6 +38,7 @@ def _detect_pe_bitness(file_path):
             return "Win32" if magic == 0x10B else "Win64"
     except (OSError, struct.error):
         return "Win64"
+
 
 def detect_file_type(file_path):
     file_path = Path(file_path)
@@ -40,6 +59,12 @@ def detect_file_type(file_path):
         return "PDF"
 
     if header.startswith(b"PK"):
+        try:
+            with zipfile.ZipFile(file_path) as zf:
+                if "AndroidManifest.xml" in zf.namelist():
+                    return "APK"
+        except (zipfile.BadZipFile, OSError):
+            pass
         return "ZIP/Office Archive"
 
     if header.startswith(b"\x89PNG"):
@@ -52,6 +77,7 @@ def detect_file_type(file_path):
         return "GIF Image"
 
     return "Unknown"
+
 
 def calculate_sha256(file_path):
     file_path = Path(file_path)
@@ -70,6 +96,7 @@ def calculate_sha256(file_path):
 
     return sha256.hexdigest()
 
+
 def analyze_file(file_path):
     file_path = Path(file_path)
 
@@ -81,21 +108,24 @@ def analyze_file(file_path):
 
     file_type = detect_file_type(file_path)
     file_hash = calculate_sha256(file_path)
-
     vt_result = lookup_hash(file_hash)
+    ml_result = predict_file_ml(file_path, file_type)
 
     result = {
         "valid": True,
         "filename": file_path.name,
         "file_type": file_type,
         "sha256": file_hash,
-        "virustotal": vt_result
+        "file_path": str(file_path),
+        "virustotal": vt_result,
+        "ml": ml_result,
     }
 
     if file_type in ("Win32", "Win64") and vt_result == "Not found in VT":
         result["dynamic_analysis"] = _start_dynamic_analysis(file_path, file_hash)
 
     return result
+
 
 def _start_dynamic_analysis(file_path, file_hash):
     vt_analysis_id = None
