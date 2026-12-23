@@ -2,7 +2,6 @@ import struct
 from unittest.mock import patch
 from app.file_utils import *
 
-
 def _build_pe_bytes(magic):
     pe_offset = 0x40
     dos_stub = bytearray(pe_offset)
@@ -78,8 +77,7 @@ def test_analyze_file(tmp_path):
 
     with patch("app.file_utils.lookup_hash", return_value="Not found in VT"), \
          patch("app.file_utils.submit_file_for_analysis", return_value="analysis-id"), \
-         patch("app.file_utils.submit_file_to_hybrid_analysis", return_value=None), \
-         patch("app.file_utils.start_sandbox_job", return_value="job-id"):
+         patch("app.file_utils.submit_file_to_hybrid_analysis", return_value=None):
         result = analyze_file(test_file)
 
     assert result["valid"] is True
@@ -92,8 +90,21 @@ def test_analyze_file(tmp_path):
         "vt_analysis_id": "analysis-id",
         "vt_file_hash": result["sha256"],
         "hybrid_job_id": None,
-        "sandbox_job_id": "job-id"
+        "file_path": str(test_file)
     }
+
+
+def test_analyze_file_does_not_auto_start_local_sandbox(tmp_path):
+    test_file = tmp_path / "test.exe"
+    test_file.write_bytes(b"MZ")
+
+    with patch("app.file_utils.lookup_hash", return_value="Not found in VT"), \
+         patch("app.file_utils.submit_file_for_analysis", return_value=None), \
+         patch("app.file_utils.submit_file_to_hybrid_analysis", return_value=None), \
+         patch("app.sandbox.jobs.start_sandbox_job") as mock_start_sandbox_job:
+        analyze_file(test_file)
+
+    mock_start_sandbox_job.assert_not_called()
 
 
 def test_analyze_file_non_executable_skips_dynamic_analysis(tmp_path):

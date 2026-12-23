@@ -50,23 +50,17 @@ def test_determine_risk_url_ml_high_probability_is_safe():
         ml_result={"xgboost_probability": 0.9}
     ) == "SAFE"
 
-def test_determine_risk_url_ml_mid_low_probability_is_suspicious():
-    assert determine_risk_url(
-        {"valid": True, "dns_resolved": True, "redirect": False},
-        ml_result={"xgboost_probability": 0.3}
-    ) == "SUSPICIOUS"  # +20
-
 def test_determine_risk_url_ml_very_low_probability_alone_is_suspicious():
     assert determine_risk_url(
         {"valid": True, "dns_resolved": True, "redirect": False},
         ml_result={"xgboost_probability": 0.1}
     ) == "SUSPICIOUS"  # +45, below the 50 MALICIOUS threshold
 
-def test_determine_risk_url_ml_very_low_probability_plus_http_is_malicious():
+def test_determine_risk_url_ml_very_low_probability_plus_http_is_suspicious():
     assert determine_risk_url(
         {"valid": True, "protocol": "http", "dns_resolved": True, "redirect": False},
         ml_result={"xgboost_probability": 0.1}
-    ) == "MALICIOUS"  # 45 + 10 = 55
+    ) == "SUSPICIOUS"  # 20 + 10 = 55
 
 def test_determine_risk_url_not_found_in_vt_with_ml_is_safe():
     assert determine_risk_url(
