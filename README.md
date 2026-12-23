@@ -26,18 +26,21 @@ a URL or a local file - for signs of being malicious, before you open it.
 
 ## Setup
 
-1. Create a virtualenv and install dependencies: Flask, pyzbar, Pillow,
-   requests, python-dotenv, pyOpenSSL, numpy, pandas, scikit-learn, xgboost,
-   opencv-python.
-2. Create a `.env` file in the project root (see `.env.example`):
+1. Create and activate a virtual environment (venv).
+
+2. Install the Python dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Create a `.env` file in the project root (see `.env.example`):
    ```
    VIRUSTOTAL_API_KEY=your-virustotal-api-key
    ```
-3. (Optional) To enable Hybrid Analysis submission, add:
+4. (Optional) To enable Hybrid Analysis submission, add:
    ```
    HYBRID_ANALYSIS_API_KEY=your-hybrid-analysis-api-key
    ```
-4. (Optional) To enable local sandbox detonation, set up a Proxmox VE host
+5. (Optional) To enable local sandbox detonation, set up a Proxmox VE host
    with a template VM (see [Preparing the QEMU Guest Template](#preparing-the-qemu-guest-template)),
    then add:
    ```
@@ -116,8 +119,9 @@ into the guest is needed).
 
 There are two ways to start the app:
 
-1. Run the executable launcher script in the project root (e.g., `./run.sh` or `run.bat`).
-2. Or start the Flask server directly with Python:
+1. Run the executable launcher script in the project root on Windows (e.g., `./run.sh` or `run.bat`).
+OR
+2. Start the Flask server directly with Python:
    ```
    python -m app.gui
    ```
